@@ -4,6 +4,7 @@
 #include <roothide.h>
 
 #include "common.h"
+#include <libjailbreak/jbserver_domains.h>   // ROOTHIDE_APP_MODE_MASK
 
 extern char **environ;
 
@@ -40,6 +41,20 @@ BOOL isJailbreakURLScheme(NSString* scheme)
 		}
 	}
 	return NO;
+}
+
+// Hide jb from a client if it is blacklisted (roothide/legacy/sensitive) OR in
+// per-app MASK mode. Mask DOES inject, so it is kept separate from the
+// inject-blacklist: a Mask app still gets the lsd-level jb hiding (canOpenURL,
+// LS enumeration) that plain injection would otherwise leave exposed.
+static bool shouldHideJbForClient(pid_t pid)
+{
+	if(jbclient_blacklist_check_pid(pid)) return true;
+	char path[PATH_MAX] = {0};
+	if(proc_get_path(pid, path) && path[0]
+	   && jbclient_roothide_app_mode(path) == ROOTHIDE_APP_MODE_MASK)
+		return true;
+	return false;
 }
 
 static const void *kBlockSchemeTagKey = &kBlockSchemeTagKey;
@@ -91,7 +106,7 @@ static const void *kBlockSchemeTagKey = &kBlockSchemeTagKey;
 		NSLog(@"canOpenURL:%@ publicSchemes:%d privateSchemes:%d XPCConnection:%@ proc:%d,%s", url, ispublic, isprivate, connection, pid, proc_get_path(pid,NULL));
 		//if(connection) NSLog(@"canOpenURL connection=%@", connection);
 
-		if(jbclient_blacklist_check_pid(pid)==true)
+		if(shouldHideJbForClient(pid)==true)
 		{
 			if(isJailbreakURLScheme(url.scheme))
 			{
@@ -130,7 +145,7 @@ static const void *kBlockSchemeTagKey = &kBlockSchemeTagKey;
 
 		NSLog(@"_LSDOpenClient openApplicationWithIdentifier:%@ options:%@ useClientProcessHandle:%d completionHandler:%p XPCConnection=%p proc:%d,%s", identifier, options, useClientProcessHandle, completionHandler, self.XPCConnection, pid, proc_get_path(pid,NULL));
 
-		if(jbclient_blacklist_check_pid(pid)==true)
+		if(shouldHideJbForClient(pid)==true)
 		{
 			LSApplicationProxy* appProxy = [NSClassFromString(@"LSApplicationProxy") applicationProxyForIdentifier:identifier];
 			if(appProxy && isLikelyJailbrokenBundlePath(appProxy.bundleURL.path.fileSystemRepresentation))
@@ -168,7 +183,7 @@ static const void *kBlockSchemeTagKey = &kBlockSchemeTagKey;
 
 		NSLog(@"_LSDOpenClient openURL:%@ fileHandle:%@ options:%@ completionHandler:%p XPCConnection=%p proc:%d,%s", url, fileHandle, options, completionHandler, self.XPCConnection, pid, proc_get_path(pid,NULL));
 
-		if(jbclient_blacklist_check_pid(pid)==true)
+		if(shouldHideJbForClient(pid)==true)
 		{
 			if(isJailbreakURLScheme(url.scheme))
 			{
@@ -205,7 +220,7 @@ static const void *kBlockSchemeTagKey = &kBlockSchemeTagKey;
 
 		NSLog(@"_LSDOpenClient openURL:%@ options:%@ completionHandler:%p XPCConnection=%p proc:%d,%s", url, options, completionHandler, self.XPCConnection, pid, proc_get_path(pid,NULL));
 
-		if(jbclient_blacklist_check_pid(pid)==true)
+		if(shouldHideJbForClient(pid)==true)
 		{
 			if(isJailbreakURLScheme(url.scheme))
 			{
@@ -273,7 +288,7 @@ static pid_t utrClientPid(_LSDReadClient* client)
 static BOOL utrHideClientBlacklisted(_LSDReadClient* client)
 {
 	pid_t pid = utrClientPid(client);
-	if(pid>0 && jbclient_blacklist_check_pid(pid)) {
+	if(pid>0 && shouldHideJbForClient(pid)) {
 		return YES;
 	}
 	return NO;
@@ -544,7 +559,7 @@ typedef void (^UTRConformBlock)(intptr_t unitID, const void* unitBytes, intptr_t
 
 	pid_t pid = connection.processIdentifier;
 
-	if(jbclient_blacklist_check_pid(pid)==false) {
+	if(shouldHideJbForClient(pid)==false) {
 		return result;
 	}
 
