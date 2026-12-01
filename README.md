@@ -1,5 +1,7 @@
 # roothide Dopamine 3 — with per-app Mask mode
 
+**English** · [中文](README.zh-CN.md)
+
 A fork of **roothide Dopamine 3** that adds a **per-app 3-state injection/hiding
 policy ("Mask" mode)**: for each app you choose whether tweaks inject and whether
 the jailbreak is hidden from that app's own introspection.
