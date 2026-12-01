@@ -68,6 +68,21 @@ make -C BaseBin -j$(sysctl -n hw.logicalcpu) OPENSSL=1   # -> BaseBin/basebin.ta
 make -C RootHideManagerApp package FINALPACKAGE=1  # -> RootHideManagerApp/packages/*.deb
 ```
 
+> **⚠️ 内置 manager 是预编译二进制 —— 改了源码要手动同步。**
+> 越狱时 bootstrap 安装 `Application/Dopamine/Resources/roothideapp.deb`
+> (`com.roothide.manager`)。它和上游的 `sileo.deb` / `zebra.deb` 一样是**提交进仓库的二进制**,
+> **不会**从 `RootHideManagerApp/` 自动重编。改完 manager 源码后,重打并替换,再重编 tipa:
+> ```bash
+> make -C RootHideManagerApp package FINALPACKAGE=1
+> cp RootHideManagerApp/packages/com.roothide.manager_*_iphoneos-arm64e.deb \
+>    Application/Dopamine/Resources/roothideapp.deb
+> ```
+> 不做这步,新越狱装的就是**旧版** manager(老 UI)。
+
+> **⚠️ 完整构建必须串行。** 完整构建**去掉 `-j`**(`make NIGHTLY=1`):系统
+> `/usr/bin/make` 是 GNU Make 3.81,theos 并行编译会在 `exploit_server` 死锁。
+> 想并行提速就 `brew install make`,把 GNU Make 4.x 放进 `PATH`(CI 的做法)。
+
 热更新运行时(免重越狱,会触发 userspace reboot):
 ```bash
 scp BaseBin/basebin.tar mobile@device:/var/mobile/basebin.tar

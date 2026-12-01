@@ -74,6 +74,23 @@ make -C BaseBin -j$(sysctl -n hw.logicalcpu) OPENSSL=1   # -> BaseBin/basebin.ta
 make -C RootHideManagerApp package FINALPACKAGE=1  # -> RootHideManagerApp/packages/*.deb
 ```
 
+> **⚠️ The bundled manager is a prebuilt binary — keep it in sync.**
+> On jailbreak the bootstrap installs `Application/Dopamine/Resources/roothideapp.deb`
+> (`com.roothide.manager`). Like upstream's `sileo.deb` / `zebra.deb`, it is a
+> **committed binary** and is **not** rebuilt automatically from `RootHideManagerApp/`.
+> After changing the manager source, regenerate and replace it, then rebuild the tipa:
+> ```bash
+> make -C RootHideManagerApp package FINALPACKAGE=1
+> cp RootHideManagerApp/packages/com.roothide.manager_*_iphoneos-arm64e.deb \
+>    Application/Dopamine/Resources/roothideapp.deb
+> ```
+> Skip this and a fresh jailbreak installs the **stale** manager (old UI).
+
+> **⚠️ Full build must be serial.** Run the full build **without `-j`**
+> (`make NIGHTLY=1`): the system `/usr/bin/make` is GNU Make 3.81, and theos'
+> parallel compile deadlocks at `exploit_server`. For a parallel build,
+> `brew install make` and put GNU Make 4.x on `PATH` (what CI does).
+
 Hot-update the runtime on a jailbroken device (triggers a userspace reboot):
 ```bash
 scp BaseBin/basebin.tar mobile@device:/var/mobile/basebin.tar
