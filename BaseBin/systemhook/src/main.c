@@ -1,5 +1,6 @@
 #include "common/common.h"
 #include "roothider.h"
+#include "imagehide.h"
 
 #include <mach-o/dyld.h>
 #include <mach-o/dyld_images.h>
@@ -12,6 +13,7 @@
 #include <libjailbreak/jbclient_xpc.h>
 #include <libjailbreak/codesign.h>
 #include <libjailbreak/jbroot.h>
+#include <libjailbreak/jbserver_domains.h>
 #include <libjailbreak/hookd.h>
 #include "../dyldhook/src/dyld_jbinfo.h"
 #include "common/hookd_external.h"
@@ -196,9 +198,24 @@ int csops_audittoken_hook(pid_t pid, unsigned int ops, void *useraddr, size_t us
 
 #endif
 
+// Cached per-app injection mode for this process (queried once via jbserver).
+int roothide_current_app_mode(void)
+{
+	static int cached = -1;
+	if (cached < 0) {
+		cached = jbclient_roothide_app_mode(gExecutablePath);
+	}
+	return cached;
+}
+
 bool should_enable_tweaks(void)
 {
 	if (access(JBROOT_PATH("/basebin/.safe_mode"), F_OK) == 0) {
+		return false;
+	}
+
+	// Per-app policy: roothide mode means "do not inject" (Mask/Normal do inject).
+	if (roothide_current_app_mode() == ROOTHIDE_APP_MODE_ROOTHIDE) {
 		return false;
 	}
 
@@ -538,6 +555,10 @@ roothide_init_with_executable(gExecutablePath);
 					dlclose(tweakLoaderHandle);
 				}
 			}
+
+			// Mask: hide jb images from in-process enumeration after tweaks load.
+			// Normal mode injects without hiding; roothide mode never gets here.
+			imagehide_hide_after_dlopen(roothide_current_app_mode() == ROOTHIDE_APP_MODE_MASK);
 		}
 
 #ifndef __arm64e__

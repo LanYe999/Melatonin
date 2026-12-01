@@ -49,6 +49,8 @@ int jbclient_dopamine_drop_root(void);
 /*********** roothide specfic **********/
 bool jbclient_palehide_present();
 bool jbclient_roothide_jailbroken();
+int jbclient_roothide_app_mode(const char *path);
+void jbclient_mask_status_report(const char *statusJson);
 mach_port_t jbclient_jailbreakd_lookup();
 mach_port_t jbclient_jailbreakd_checkin();
 mach_port_t jbclient_get_alternative_port();

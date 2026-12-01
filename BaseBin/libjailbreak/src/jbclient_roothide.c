@@ -89,6 +89,38 @@ bool jbclient_roothide_jailbroken()
 	return jailbroken;
 }
 
+// Mask: query this executable's per-app injection mode (ROOTHIDE_APP_MODE_*).
+int jbclient_roothide_app_mode(const char *path)
+{
+	int mode = ROOTHIDE_APP_MODE_NORMAL;
+	if (!path) return mode;
+
+	xpc_object_t xargs = xpc_dictionary_create_empty();
+	xpc_dictionary_set_string(xargs, "path", path);
+	xpc_object_t xreply = jbserver_xpc_send(JBS_DOMAIN_ROOTHIDE, JBS_ROOTHIDE_APP_MODE_GET, xargs);
+	xpc_release(xargs);
+	if (xreply) {
+		int64_t result = xpc_dictionary_get_int64(xreply, "result");
+		if (result == 0) {
+			mode = (int)xpc_dictionary_get_uint64(xreply, "mode");
+		}
+		xpc_release(xreply);
+	}
+	return mode;
+}
+
+// Mask: report this Mask app's in-process imagehide health as a JSON string;
+// jbserver persists it under jbroot (mask-status/<bundle>.json).
+void jbclient_mask_status_report(const char *statusJson)
+{
+	if (!statusJson || !*statusJson) return;
+	xpc_object_t xargs = xpc_dictionary_create_empty();
+	xpc_dictionary_set_string(xargs, "status", statusJson);
+	xpc_object_t xreply = jbserver_xpc_send(JBS_DOMAIN_ROOTHIDE, JBS_ROOTHIDE_MASK_STATUS_REPORT, xargs);
+	xpc_release(xargs);
+	if (xreply) xpc_release(xreply);
+}
+
 bool jbclient_palehide_present()
 {
 	bool palehide = false;
