@@ -1,9 +1,18 @@
 #include <signal.h>
+#include <sys/stat.h>
+#include <stdatomic.h>
 #include "jbserver_global.h"
 
 #include <libjailbreak/libjailbreak.h>
+#include <libjailbreak/jbroot.h>
 #include <libroothider/libroothider.h>
 #include <libjailbreak/codesign.h>
+
+// Mask telemetry: bundle id from a pid (defined in libroothider/common.m).
+extern char *proc_get_identifier(pid_t pid, char buffer[255]);
+
+// Set true once jailbreakd checks in; read back by JBS_ROOTHIDE_JAILBREAKD_CHECKIN_STATUS.
+static atomic_bool jailbreakdCheckedIn = false;
 
 int roothide_unsupport_request()
 {
@@ -142,6 +151,8 @@ static int roothide_jailbreakd_checkin(audit_token_t *callerToken, xpc_object_t 
 
 	setJailbreakdProcess(pid);
 
+	atomic_store_explicit(&jailbreakdCheckedIn, true, memory_order_release);
+
 	*portOut = xpc_mach_recv_create(jailbreakdServerPort());
 	return 0;
 }
@@ -194,6 +205,50 @@ static int roothide_get_alternative_port(audit_token_t *callerToken, xpc_object_
 	}
 
 	*portOut = xpc_mach_send_create(gJBServerAlternativePort);
+	return 0;
+}
+
+static int roothide_jailbreakd_checkin_status(bool *checkedIn)
+{
+	*checkedIn = atomic_load_explicit(&jailbreakdCheckedIn, memory_order_acquire);
+	return 0;
+}
+
+static int roothide_app_mode_get(audit_token_t *callerToken, const char *path, uint64_t *modeOut)
+{
+	(void)callerToken;
+	if(!path) return -1;
+	*modeOut = (uint64_t)roothide_app_mode_path(path);
+	return 0;
+}
+
+// Mask-mode health telemetry: a Mask app's systemhook reports its in-process
+// self-test + hook status here. The bundle is derived from the caller token
+// (not trusted from the sender), and the JSON persists under jbroot — never
+// back into the app's own container, which a detector in that app could read.
+static int roothide_mask_status_report(audit_token_t *callerToken, const char *status, bool *okOut)
+{
+	*okOut = false;
+	if(!status || !*status) return -1;
+	pid_t pid = audit_token_to_pid(*callerToken);
+	char ident[255] = {0};
+	if(!proc_get_identifier(pid, ident) || !ident[0]) return -1;
+	if(strchr(ident, '/') || strstr(ident, "..")) return -1;  // defensive: no path escape
+
+	const char *jb = get_jbroot();
+	if(!jb || !*jb) return -1;
+	char dir[PATH_MAX], file[PATH_MAX];
+	snprintf(dir, sizeof dir, "%s/var/mobile/Library/RootHide/mask-status", jb);
+	mkdir(dir, 0755);
+	snprintf(file, sizeof file, "%s/%s.json", dir, ident);
+
+	FILE *f = fopen(file, "w");
+	if(!f) return -1;
+	size_t n = strlen(status);
+	bool wrote = fwrite(status, 1, n, f) == n;
+	fclose(f);
+	if(!wrote) { unlink(file); return -1; }
+	*okOut = true;
 	return 0;
 }
 
@@ -292,6 +347,34 @@ struct jbserver_domain gRootHideDomain = {
             .args = (jbserver_arg[]) {
                     { .name = "caller-token", .type = JBS_TYPE_CALLER_TOKEN, .out = false },
                     { .name = "enabled", .type = JBS_TYPE_BOOL, .out = false },
+                    { 0 },
+            },
+        },
+		//JBS_ROOTHIDE_JAILBREAKD_CHECKIN_STATUS
+        {
+            .handler = roothide_jailbreakd_checkin_status,
+            .args = (jbserver_arg[]) {
+                    { .name = "checked-in", .type = JBS_TYPE_BOOL, .out = true },
+                    { 0 },
+            },
+        },
+		//JBS_ROOTHIDE_APP_MODE_GET
+        {
+            .handler = roothide_app_mode_get,
+            .args = (jbserver_arg[]) {
+                    { .name = "caller-token", .type = JBS_TYPE_CALLER_TOKEN, .out = false },
+                    { .name = "path", .type = JBS_TYPE_STRING, .out = false },
+                    { .name = "mode", .type = JBS_TYPE_UINT64, .out = true },
+                    { 0 },
+            },
+        },
+		//JBS_ROOTHIDE_MASK_STATUS_REPORT
+        {
+            .handler = roothide_mask_status_report,
+            .args = (jbserver_arg[]) {
+                    { .name = "caller-token", .type = JBS_TYPE_CALLER_TOKEN, .out = false },
+                    { .name = "status", .type = JBS_TYPE_STRING, .out = false },
+                    { .name = "ok", .type = JBS_TYPE_BOOL, .out = true },
                     { 0 },
             },
         },

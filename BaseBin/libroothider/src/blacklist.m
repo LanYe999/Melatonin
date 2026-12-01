@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 
 #include <libjailbreak/libjailbreak.h>
+#include <libjailbreak/jbserver_domains.h>
 #include "common.h"
 
 
@@ -91,4 +92,44 @@ bool isBlacklistedPath(const char* path)
     NSString* identifier = getAppIdentifierFromPath(path);
     if(!identifier) return false;
     return isBlacklistedApp(identifier.UTF8String);
+}
+
+// Per-app 3-mode policy from RootHideConfig.plist "appmode" dict.
+//   0 = normal   (inject, no hiding)
+//   1 = mask     (inject + hide injected images)
+//   2 = roothide (do not inject)
+// Falls back to the legacy "appconfig" blacklist (true -> roothide) when the
+// app has no explicit mode, so existing manager settings keep working.
+int roothide_app_mode(const char* identifier)
+{
+    if(!identifier || !*identifier) return ROOTHIDE_APP_MODE_NORMAL;
+
+    // builtin apps (the jailbreak's own) must never be injected
+    if([builtinApps() containsObject:@(identifier)]) return ROOTHIDE_APP_MODE_ROOTHIDE;
+
+    NSString* configFilePath = JBROOT_PATH(@"/var/mobile/Library/RootHide/RootHideConfig.plist");
+    NSDictionary* roothideConfig = [NSDictionary dictionaryWithContentsOfFile:configFilePath];
+
+    NSNumber* mode = roothideConfig[@"appmode"][@(identifier)];
+    if(mode) {
+        int v = mode.intValue;
+        if(v >= ROOTHIDE_APP_MODE_NORMAL && v <= ROOTHIDE_APP_MODE_ROOTHIDE) return v;
+        return ROOTHIDE_APP_MODE_NORMAL;
+    }
+
+    // backward compat: a legacy blacklist entry means "do not inject" = roothide
+    NSNumber* blacklisted = roothideConfig[@"appconfig"][@(identifier)];
+    if(blacklisted && blacklisted.boolValue) return ROOTHIDE_APP_MODE_ROOTHIDE;
+
+    return ROOTHIDE_APP_MODE_NORMAL;
+}
+
+// Mode for an executable path. Non-app processes (no bundle id) default to
+// normal so daemons keep their usual injection behaviour.
+int roothide_app_mode_path(const char* path)
+{
+    if(!path) return ROOTHIDE_APP_MODE_NORMAL;
+    NSString* identifier = getAppIdentifierFromPath(path);
+    if(!identifier) return ROOTHIDE_APP_MODE_NORMAL;
+    return roothide_app_mode(identifier.UTF8String);
 }

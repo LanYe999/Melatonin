@@ -70,6 +70,18 @@ enum {
     JBS_ROOTHIDE_TRUST_EXECUTABLE_RECURSE,
     JBS_ROOTHIDE_DYLD_PATCH_ENABLED_GET,
     JBS_ROOTHIDE_DYLD_PATCH_ENABLED_SET,
+    JBS_ROOTHIDE_JAILBREAKD_CHECKIN_STATUS,
+    JBS_ROOTHIDE_APP_MODE_GET,
+    JBS_ROOTHIDE_MASK_STATUS_REPORT,
+};
+
+// Per-app injection mode (RootHideConfig.plist "appmode" dict).
+// NOTE: app side (RootHideManagerApp) must use these same JBS_ROOTHIDE_* values;
+// 3.x inserts GET_ALTERNATIVE_PORT at 6, so the Mask ops shifted vs the 2.4.9 base.
+enum {
+    ROOTHIDE_APP_MODE_NORMAL = 0,  // inject tweaks, no image hiding
+    ROOTHIDE_APP_MODE_MASK = 1,    // inject tweaks + hide injected images (Mask)
+    ROOTHIDE_APP_MODE_ROOTHIDE = 2 // do not inject tweaks
 };
 
 
