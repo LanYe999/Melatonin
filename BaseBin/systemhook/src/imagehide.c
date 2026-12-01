@@ -70,12 +70,23 @@ static int  g_removed_names_n = 0;
 
 // ---- platform + target gates -----------------------------------------------
 
-static bool platform_is_17_3_1(void)
+// Builds whose dyld4 RuntimeState.loaded offsets (RTSTATE_OFF_ELEMENTS 0x28,
+// RTSTATE_OFF_COUNT 0x30, stride 8, PAC key-db) have been verified. Extend this
+// list per new version after confirming offsets with
+// tools/offsets/extract_rtstate_offsets.sh (see reference/dyld4_runtimestate_*).
+static bool platform_is_supported(void)
 {
     char osversion[64] = {0};
     size_t sz = sizeof(osversion);
     if (sysctlbyname("kern.osversion", osversion, &sz, NULL, 0) != 0) return false;
-    return strcmp(osversion, "21D61") == 0;
+    static const char *const verified[] = {
+        "21D61",  // iOS 17.3.1
+        "22B91",  // iOS 18.1.1
+        NULL,
+    };
+    for (const char *const *b = verified; *b; b++)
+        if (strcmp(osversion, *b) == 0) return true;
+    return false;
 }
 
 bool imagehide_supported(void)
@@ -83,7 +94,7 @@ bool imagehide_supported(void)
 #ifndef __arm64e__
     return false;
 #else
-    return platform_is_17_3_1();
+    return platform_is_supported();
 #endif
 }
 
