@@ -1,0 +1,6 @@
+#!/bin/sh
+
+uicache -p /Applications/RootHide.app
+killall -9 RootHide 2>/dev/null || true
+chmod -R 0755 /var/mobile/Library/RootHide || true
+chown -R 501:501 /var/mobile/Library/RootHide || true

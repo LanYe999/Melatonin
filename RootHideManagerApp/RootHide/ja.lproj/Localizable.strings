@@ -1,0 +1,55 @@
+
+"Blacklist" = "ブラックリスト";
+"name or identifier" = "名前　または　識別子";
+"Clear App Data" = "アプリのデータを消去";
+"Cleaned up" = "クリーンアップ完了";
+"Cancel" = "キャンセル";
+
+"varClean" = "varClean";
+"Clean" = "クリーン";
+"SelectAll" = "すべて選択";
+"Scanning..." = "スキャン中...";
+"Cleaning up..." = "クリーンアップ中...";
+"Rescanning files..." = "ファイルを再スキャン中...";
+
+"Settings" = "設定";
+
+"General" = "一般";
+"Whitelist Mode" = "ホワイトリストモード";
+"auto blacklist newly installed apps" = "アプリがインストールされると自動で登録します";
+
+"Advanced" = "詳細";
+"Edit varClean Rules" = "varCleanの設定";
+"view the rules file in Filza" = "Filzaを起動しルールを編集します";
+
+"Got It" = "了解";
+"Error" = "エラー";
+"Warning" = "警告";
+"URL" = "URL";
+
+"⚠️Jailbreak Detection Warning⚠️" = "⚠️脱獄検出の警告⚠️";
+"⚠️Warning⚠️" = "⚠️警告⚠️";
+"Legacy rootless jailbreak(s)" = "古いルートレス脱獄環境";
+"*WARNING*: Don't touch any other files in /private/preboot/, otherwise it will cause bootloop" = "*警告*: /private/preboot/ 内の他のファイルには手を加えないでください。起動ループの原因になります";
+"Unknown preboot system" = "不明な preboot システム";
+"Unknown Bindfs Mount(s)" = "不明な Bindfs マウント";
+
+"SSH Server has been installed, you can uninstall it via Sileo/Zebra." = "SSH サーバーがインストールされています。Sileo/Zebra からアンインストールできます。";
+"Dropbear has been installed, you can uninstall it via Sileo/Zebra." = "Dropbear がインストールされています。Sileo/Zebra からアンインストールできます。";
+"Frida Server has been installed, you can uninstall it via Sileo/Zebra." = "Frida Server がインストールされています。Sileo/Zebra からアンインストールできます。";
+"Some apps may refuse to run because a VPN/Proxy is enabled." = "VPN またはプロキシが有効なため、一部のアプリが起動を拒否する場合があります。";
+
+"Blacklist is not supported in current environment." = "現在の環境ではブラックリスト機能を利用できません。";
+"Apps are blacklisted by default in current environment, just disable tweaks for this app in the AppList of Bootstrap." = "現在の環境では、アプリはデフォルトでブラックリストに登録されています。Bootstrap の AppList でこのアプリの Tweak を無効にしてください。";
+"This app is tweaked by Bootstrap, please disable tweak for it in the AppList of Bootstrap first." = "このアプリは Bootstrap で Tweak が有効になっています。まず Bootstrap の AppList で無効にしてください。";
+"\nFor iOS15 A12+ devices:\n\nthe blacklisted app will have its app extension disabled, and may cause a spinlock panic when the app is running in the foreground/background.\n\nYou can first try disabling tweak injection for this app in Choicy, and only blacklist the app if it doesn't work." = "\niOS 15 を搭載した A12 以降のデバイスの場合:\n\nブラックリストに登録するとアプリの拡張機能が無効になり、アプリがフォアグラウンドまたはバックグラウンドで実行中にスピンロックによるカーネルパニックが発生する場合があります。\n\nまず Choicy でこのアプリへの Tweak 注入を無効にし、効果がない場合にのみブラックリストに登録してください。";
+
+"Failed to open db, error %d" = "データベースを開けませんでした。エラー %d";
+"Failed to exec %@, error %d,%s" = "%@ を実行できませんでした。エラー %d: %s";
+"Failed to remove app group container:\n%@" = "アプリグループのコンテナを消去できませんでした:\n%@";
+"Failed to remove app data container:\n%@" = "アプリのデータコンテナを消去できませんでした:\n%@";
+"Failed to remove app plugin container:\n%@" = "アプリ拡張機能のコンテナを消去できませんでした:\n%@";
+
+"Normal" = "Normal";
+"Mask" = "Mask";
+"RootHide" = "RootHide";

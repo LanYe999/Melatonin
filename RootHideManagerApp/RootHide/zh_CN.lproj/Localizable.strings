@@ -1,0 +1,76 @@
+
+"Blacklist" = "黑名单";
+"name or identifier" = "名字或者标识符";
+"Clear App Data" = "清除应用数据";
+"Cleaned up" = "清理完成";
+"Cancel" = "取消";
+
+"varClean" = "var清理";
+"Clean" = "清理";
+"SelectAll" = "选择全部";
+"Scanning..." = "正在扫描...";
+"Cleaning up..." = "正在清理...";
+"Rescanning files..." = "正在重新扫描文件...";
+
+"Settings" = "设置";
+
+"General" = "通用";
+"Whitelist Mode" = "白名单模式";
+"auto blacklist newly installed apps" = "自动将新安装的应用列入黑名单";
+
+"Advanced" = "高级";
+"Edit varClean Rules" = "编辑清理var垃圾文件时的规则";
+"view the rules file in Filza" = "查看Filza中的规则文件";
+
+"Got It" = "明白了";
+"Error" = "错误";
+"Warning" = "警告";
+"URL" = "链接";
+
+"⚠️Jailbreak Detection Warning⚠️" = "⚠️越狱检测警告⚠️";
+"⚠️Warning⚠️" = "⚠️警告⚠️";
+"Legacy rootless jailbreak(s)" = "旧版无根越狱";
+"*WARNING*: Don't touch any other files in /private/preboot/, otherwise it will cause bootloop" = "*警告*：请勿改动 /private/preboot/ 中的任何其他文件，否则会导致设备循环重启";
+"Unknown preboot system" = "未知的 preboot 系统";
+"Unknown Bindfs Mount(s)" = "未知的 Bindfs 挂载";
+
+"SSH Server has been installed, you can uninstall it via Sileo/Zebra." = "已安装 SSH 服务，您可以通过 Sileo/Zebra 卸载它。";
+"Dropbear has been installed, you can uninstall it via Sileo/Zebra." = "已安装 Dropbear，您可以通过 Sileo/Zebra 卸载它。";
+"Frida Server has been installed, you can uninstall it via Sileo/Zebra." = "已安装 Frida Server，您可以通过 Sileo/Zebra 卸载它。";
+"Some apps may refuse to run because a VPN/Proxy is enabled." = "由于启用了 VPN 或代理，部分应用可能拒绝运行。";
+
+"Blacklist is not supported in current environment." = "当前环境不支持黑名单功能。";
+"Apps are blacklisted by default in current environment, just disable tweaks for this app in the AppList of Bootstrap." = "当前环境默认已将应用加入黑名单，只需在 Bootstrap 的 AppList 中关闭此应用的插件注入。";
+"This app is tweaked by Bootstrap, please disable tweak for it in the AppList of Bootstrap first." = "此应用已通过 Bootstrap 启用插件注入，请先在 Bootstrap 的 AppList 中关闭它。";
+"\nFor iOS15 A12+ devices:\n\nthe blacklisted app will have its app extension disabled, and may cause a spinlock panic when the app is running in the foreground/background.\n\nYou can first try disabling tweak injection for this app in Choicy, and only blacklist the app if it doesn't work." = "\n对于搭载 A12 或更新芯片的 iOS 15 设备：\n\n加入黑名单后，应用的扩展将被禁用，应用在前台或后台运行时可能触发自旋锁内核崩溃。\n\n您可以先尝试在 Choicy 中关闭此应用的插件注入，仅在无效时再将其加入黑名单。";
+
+"Failed to open db, error %d" = "无法打开数据库，错误码 %d";
+"Failed to exec %@, error %d,%s" = "无法执行 %@，错误码 %d：%s";
+"Failed to remove app group container:\n%@" = "无法清空应用组容器：\n%@";
+"Failed to remove app data container:\n%@" = "无法清空应用数据容器：\n%@";
+"Failed to remove app plugin container:\n%@" = "无法清空应用扩展容器：\n%@";
+
+"Normal" = "普通";
+"Mask" = "Mask";
+"RootHide" = "RootHide";
+
+/* Mask health panel */
+"Mask running" = "Mask 运行";
+"Working" = "正常";
+"Not working" = "异常";
+"Last report" = "上次上报";
+"In-app self-test" = "进程内自测";
+"Visible jb memory regions" = "可见越狱内存区";
+"Exposed" = "暴露";
+"Scrubbed" = "已抹除";
+"Image removal" = "镜像摘除";
+"Removed images" = "已摘除镜像数";
+"Hooks" = "Hook";
+"Installed" = "已安装";
+"Missing" = "未安装";
+"Hits (fired)" = "命中(已触发)";
+"Region (recurse)" = "内存区(recurse)";
+"Region (flat)" = "内存区(flat)";
+"Status" = "状态";
+"Not reported yet" = "尚未上报";
+"Open this app once in Mask mode to collect its status." = "在 Mask 模式下打开该 app 一次以采集状态。";
