@@ -1,6 +1,7 @@
 #include "common/common.h"
 #include "roothider.h"
 #include "imagehide.h"
+#include "netmask.h"
 
 #include <mach-o/dyld.h>
 #include <mach-o/dyld_images.h>
@@ -559,6 +560,9 @@ roothide_init_with_executable(gExecutablePath);
 			// Mask: hide jb images from in-process enumeration after tweaks load.
 			// Normal mode injects without hiding; roothide mode never gets here.
 			imagehide_hide_after_dlopen(roothide_current_app_mode() == ROOTHIDE_APP_MODE_MASK);
+
+			// Mask: also hide an active VPN/proxy (tunnel NICs + proxy settings).
+			if (roothide_current_app_mode() == ROOTHIDE_APP_MODE_MASK) netmask_install();
 		}
 
 #ifndef __arm64e__

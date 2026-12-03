@@ -483,7 +483,7 @@ static mvrr_fn_t g_real_mvrr = mach_vm_region_recurse;
 // create executable memory (ellekit/substitute build tweak trampolines the same
 // way). We do NOT write to our own __TEXT — that trips CoreTrust and SIGKILLs
 // the process (the earlier code-cave attempt died exactly there).
-static void *build_real_trampoline(void *fn)
+void *mask_build_trampoline(void *fn)
 {
     uint32_t *src = (uint32_t *)ptrauth_strip(fn, ptrauth_key_function_pointer);
     // First instr must be a PAC-sign-SP hint (pacibsp key-B 0xD503237F, or
@@ -620,7 +620,7 @@ static void install_vm_region_filter(void)
     // destroys the prologue), point the engine at it, then hook. If a trampoline
     // can't be built, that engine stays the symbol and the variant is left
     // unhooked (partial coverage beats a broken engine).
-    void *tramp = build_real_trampoline((void *)mach_vm_region_recurse);
+    void *tramp = mask_build_trampoline((void *)mach_vm_region_recurse);
     if (tramp) {
         g_real_mvrr = (mvrr_fn_t)tramp;
         kern_return_t kr = litehook_hook_function(mach_vm_region_recurse, mach_vm_region_recurse_hook);
@@ -636,13 +636,13 @@ static void install_vm_region_filter(void)
 
     // FLAT variants (probe P): same mechanism.
     void *tf;
-    if ((tf = build_real_trampoline((void *)mach_vm_region))) {
+    if ((tf = mask_build_trampoline((void *)mach_vm_region))) {
         g_real_mvr = (mvr_flat_fn_t)tf;
         kern_return_t k = litehook_hook_function(mach_vm_region, mach_vm_region_hook);
         g_mask.mvr = (k == KERN_SUCCESS);
         IHLOG("vmhide: hooked mach_vm_region kr=%d", k);
     }
-    if ((tf = build_real_trampoline((void *)vm_region_64))) {
+    if ((tf = mask_build_trampoline((void *)vm_region_64))) {
         g_real_vr64 = (mvr_flat_fn_t)tf;
         kern_return_t k = litehook_hook_function(vm_region_64, vm_region_64_hook);
         g_mask.vr64 = (k == KERN_SUCCESS);

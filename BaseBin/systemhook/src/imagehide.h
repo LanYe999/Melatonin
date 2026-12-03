@@ -27,4 +27,8 @@ int imagehide_hide_after_dlopen(bool hidden);
 // True only on the exact platform these offsets were reversed for.
 bool imagehide_supported(void);
 
+// Build a callable trampoline to the real impl of a function before litehook
+// overwrites its prologue (shared by the vm_region hooks and netmask).
+void *mask_build_trampoline(void *fn);
+
 #endif
